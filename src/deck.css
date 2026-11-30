@@ -1,0 +1,379 @@
+/* ── GJIN deck: "The AI Miracle of Jewish Nonprofits" ──
+   Colours sampled from Yau's Hanukkah talk slides: cream paper, Rural Senses orange and green,
+   deep teal, coral and sage. Night slides carry the "lights" story. */
+
+:root {
+    --bg:          #ede5d2;
+    --surface:     #e3d9c2;
+    --surface-2:   #f8f3e6;
+    --border:      #d5c9ae;
+    --text:        #1d1d1b;
+    --text-muted:  #4d483e;
+    --accent:      #3d6f55;
+
+    --orange:      #ed7d31;
+    --rs-green:    #4b8265;
+    --teal-deep:   #2c5a69;
+    --coral:       #c25e46;
+    --sage:        #87a488;
+
+    --night:          #0f2028;
+    --night-2:        #1f4553;
+    --on-night:       #f3ecdc;
+    --on-night-muted: #bfcac4;
+    --flame:          #fcc165;
+    --flame-core:     #fff3cf;
+}
+
+/* Scale the whole deck with the screen: 1rem is 1% of the width, so a 1080p projector shows the
+   same layout as a laptop, only larger. */
+html { font-size: clamp(14px, 1vw, 26px); }
+.slide > .slide-content { max-width: 88rem; }
+
+/* viewport-base caps every image at 400px high. This deck sizes its images per slide instead. */
+.slide img { max-height: none; }
+
+.slide h2 { font-size: clamp(1.6rem, 3.7vw, 3.3rem); font-weight: 700; line-height: 1.12; }
+.hl       { color: var(--orange); }
+.hl-flame { color: var(--flame); }
+.lede     { max-width: 40ch; font-size: clamp(1.05rem, 1.9vw, 1.7rem); }
+
+.g-center > .slide-content { align-items: center; text-align: center; }
+
+/* Night slides */
+.slide.is-night {
+    background:
+        radial-gradient(ellipse at 50% 115%, var(--night-2) 0%, transparent 62%),
+        var(--night);
+    color: var(--on-night);
+}
+.slide.is-night h2    { color: var(--on-night); }
+.slide.is-night .lede { color: var(--on-night-muted); }
+
+/* Full-slide images and drawings */
+.g-bg     { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.g-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+
+/* ── 1 and 15. Cover and thank-you: the menorah network artwork, text in the clear strip below it ── */
+.g-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to top, var(--bg) 0%, var(--bg) 21%, rgba(237, 229, 210, 0) 37%);
+}
+.g-cover > .slide-content {
+    z-index: 2;
+    max-width: none;
+    justify-content: space-between;
+    padding-block: clamp(0.8rem, 2.6vh, 1.8rem) clamp(1.2rem, 4vh, 2.6rem);
+}
+.g-cover > .rs-mark { display: none; }   /* both logos sit together at the top of these two slides */
+.g-logos { display: flex; align-items: center; justify-content: center; gap: clamp(1.4rem, 3.4vw, 3.4rem); }
+.g-logos img { height: clamp(2.2rem, 6.4vh, 4rem); width: auto; }
+.g-cover-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: clamp(1rem, 3vw, 3rem); }
+.g-cover h1 { font-size: clamp(2rem, 4.4vw, 4.2rem); font-weight: 700; line-height: 1.05; max-width: 17ch; }
+.g-sub { color: var(--rs-green); font-size: clamp(1.05rem, 1.9vw, 1.7rem); font-weight: 500; margin-top: 0.45em; }
+.g-presenter { text-align: right; white-space: nowrap; }
+.g-presenter p { font-size: clamp(0.95rem, 1.45vw, 1.3rem); line-height: 1.5; }
+.g-presenter strong { font-weight: 600; }
+.g-presenter a { color: var(--accent); font-weight: 600; text-decoration: none; }
+
+/* The vector menorah on slides 1 and 15, and its nine flames */
+.g-menorah line { stroke-width: 3.4; stroke-linecap: round; }
+.g-menorah .m-thin line { stroke-width: 2; opacity: 0.8; }
+.m-flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flame 0.9s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.23s);
+}
+@keyframes flame {
+    0%   { transform: scale(1, 1) rotate(-4deg); }
+    50%  { transform: scale(0.9, 1.14) rotate(3deg); }
+    100% { transform: scale(1.08, 0.92) rotate(-2deg); }
+}
+/* The candles light one after another when the slide opens, shamash first */
+.m-flame-wrap { opacity: 0; }
+.g-cover.is-active .m-flame-wrap { animation: f-in 0.5s ease-out calc(0.9s + var(--i) * 0.2s) forwards; }
+
+/* ── 2. About me: a collage of separate photos and logos, placed as on Yau's own slide ── */
+.g-collage { position: absolute; inset: 0; }
+.g-pin {
+    position: absolute;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: scale(0.9);
+}
+.g-pin.is-logo  { object-fit: contain; border-radius: 0; box-shadow: none; }
+.g-pin.is-round { border-radius: 2.4rem; }
+.g-about.is-active .g-pin { animation: pin-in 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) calc(0.15s + var(--i) * 0.11s) forwards; }
+@keyframes pin-in { to { opacity: 1; transform: none; } }
+
+/* ── 3. The battle: the illustration fills the slide, with live text in its clear top and bottom bands ── */
+/* The longer selector outranks the shared rule that reserves room for the logo at the bottom.
+   The left padding starts "The few" under the Maccabees and keeps it clear of the logo. */
+.slide.g-battle:not(.slide-bleed):not(.slide-close) > .slide-content {
+    z-index: 2;
+    max-width: none;
+    justify-content: space-between;
+    padding: clamp(0.9rem, 3.2vh, 2.2rem) 6.5vw clamp(0.9rem, 3.4vh, 2.4rem) 14vw;
+}
+/* Centre the title on the slide, not on the off-centre text area */
+.g-battle h2 { text-align: center; margin-left: -7.5vw; }
+.g-sides { display: flex; justify-content: space-between; align-items: flex-end; gap: 4vw; }
+.g-side.right { text-align: right; }
+.g-side-name { font-size: clamp(1.3rem, 2.2vw, 2.2rem); font-weight: 700; line-height: 1.15; color: var(--teal-deep); }
+.g-side.right .g-side-name { color: var(--coral); }
+.g-side ul { list-style: none; padding: 0; margin: 0.15em 0 0; }
+.g-side li { font-size: clamp(1rem, 1.5vw, 1.5rem); font-weight: 500; line-height: 1.32; color: var(--text); }
+
+/* ── 4. Theme: small lights gather into one strong light ── */
+.g-theme > .slide-content, .g-scattered > .slide-content { max-width: none; }
+.g-theme h2 { font-size: clamp(2rem, 4.6vw, 4.2rem); max-width: 13ch; }
+.g-theme .lede { max-width: 27ch; }
+.g-song {
+    font-family: 'Varela Round', var(--font-body);
+    font-size: clamp(1.4rem, 3vw, 2.6rem);
+    color: var(--flame);
+    max-width: 44vw;
+}
+.g-song:empty { display: none; }
+
+.g-light-in, .g-big-in { transform-box: fill-box; transform-origin: center; }
+.g-big-in { opacity: 0.2; transform: scale(0.35); }
+.g-theme.is-active .g-big-in { animation: big-light 2.4s cubic-bezier(0.16, 1, 0.3, 1) 1.5s forwards; }
+@keyframes big-light { to { opacity: 1; transform: none; } }
+.g-theme.is-active .g-gather .g-light-in {
+    animation: gather 2.8s cubic-bezier(0.3, 0, 0.2, 1) calc(0.3s + var(--i) * 45ms) both;
+}
+@keyframes gather {
+    from { transform: translate(var(--dx), var(--dy)); opacity: 0.55; }
+    to   { transform: none; opacity: 1; }
+}
+
+/* ── 5. Benefits ── */
+.g-benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 5vw, 5rem); margin-top: clamp(0.8rem, 3.5vh, 2.6rem); }
+.g-benefit img {
+    width: clamp(7rem, 30vh, 17rem);
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-inline: auto;
+    box-shadow: var(--shadow-md);
+}
+.g-benefit h3 { margin-top: 0.8em; font-size: clamp(1.15rem, 2.3vw, 2rem); font-weight: 600; line-height: 1.2; }
+
+/* ── 6. Separate lights ── */
+.g-scattered > .slide-content { justify-content: flex-start; padding-top: clamp(2rem, 9vh, 5rem); }
+.g-scattered h2 { max-width: 15ch; }
+.g-scattered .g-light .g-light-in {
+    animation: flicker 2.8s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.43s);
+}
+@keyframes flicker {
+    from { opacity: 0.6; transform: scale(0.9); }
+    to   { opacity: 1;   transform: scale(1.08); }
+}
+.g-light-label { font: 500 30px 'Poppins', sans-serif; fill: var(--on-night-muted); }
+
+/* ── 7. Why connecting is hard ── */
+.g-hurdles { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.8rem, 2vw, 1.8rem); width: 100%; margin-top: clamp(0.8rem, 4vh, 3rem); }
+.g-hurdle {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.2rem, 3vw, 2.8rem);
+    text-align: left;
+    overflow: hidden;
+}
+.g-hurdle svg { display: block; width: clamp(6rem, 14vw, 13.5rem); height: auto; }
+.g-hurdle h3 { margin-top: 0.8em; font-size: clamp(1.15rem, 2.4vw, 2.15rem); font-weight: 600; line-height: 1.25; color: var(--on-night); }
+/* Illustration parts: flat two-tone shapes in the deck palette, drawn for the night background */
+.hi-cream  { fill: #f3ecdc; }
+.hi-flame  { fill: #fcc165; }
+.hi-orange { fill: #ed7d31; }
+.hi-sage   { fill: #87a488; }
+.hi-coral  { fill: #c25e46; }
+.hi-rule   { fill: #c5cbbf; }                                                          /* an answer line on the form */
+.hi-box    { fill: none; stroke: #2c5a69; stroke-width: 2; }                           /* an empty tick box */
+.hi-tick   { fill: none; stroke: #f3ecdc; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hi-grid   { fill: none; stroke: #a9b8ab; stroke-width: 1.4; }                         /* spreadsheet cells */
+.hi-ring   { fill: none; stroke: #b8501a; stroke-width: 2; }                           /* database discs */
+.hi-link   { fill: none; stroke: #f3ecdc; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 0.1 4.6; opacity: 0.8; }
+.hi-break  { fill: none; stroke: #fcc165; stroke-width: 2.6; stroke-linecap: round; }  /* where a link is cut */
+.hi-ghost  { fill: none; stroke: #f3ecdc; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 4.5 4; opacity: 0.7; }
+.hi-wave rect { fill: #fcc165; transform-box: fill-box; transform-origin: center; }
+/* The voice wave between the two people moves gently while the slide is on screen */
+.slide.is-active .hi-wave rect { animation: hi-speak 0.9s ease-in-out infinite alternate; animation-delay: calc(var(--k) * -0.17s); }
+@keyframes hi-speak { from { transform: scaleY(0.55); } to { transform: scaleY(1.1); } }
+@media (prefers-reduced-motion: reduce) {
+    .hi-wave rect { animation: none !important; }
+}
+
+/* ── 8. Meet Rural Senses ── */
+.g-meet > .slide-content {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    max-width: none;
+    padding-inline: clamp(1.5rem, 4vw, 4.5rem);
+    padding-block: clamp(1rem, 3vh, 2rem);
+}
+.g-meet h2 { font-size: clamp(2.2rem, 5vw, 4.6rem); }
+.g-tagline { font-size: clamp(1.05rem, 1.8vw, 1.8rem); font-weight: 500; line-height: 1.3; margin-top: 0.55em; white-space: nowrap; }
+.g-chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: clamp(1rem, 3.5vh, 2.2rem); }
+.g-chips li {
+    background: var(--teal-deep);
+    color: #fff;
+    border-radius: 99px;
+    padding: 0.45em 1.1em;
+    font-size: clamp(1rem, 1.6vw, 1.45rem);
+    font-weight: 500;
+    line-height: 1.3;
+}
+.g-origin { display: flex; align-items: center; gap: 1.1em; margin-top: clamp(1.2rem, 4.5vh, 3rem); }
+.g-origin img { height: clamp(3.6rem, 13vh, 7.4rem); width: auto; }
+.g-origin p { font-size: clamp(1rem, 1.6vw, 1.45rem); font-weight: 500; color: var(--text-muted); }
+/* The team portraits float on the slide: the picture's white background was made transparent */
+.g-team { margin: 0; }
+.g-team img { width: 100%; max-height: 90vh; object-fit: contain; }
+
+/* ── 9. All-in-one platform ── */
+.g-steps {
+    list-style: none;
+    padding: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: clamp(0.5rem, 1.2vw, 1.2rem);
+    margin-top: clamp(1.2rem, 5vh, 3.4rem);
+}
+.g-step {
+    position: relative;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(0.8rem, 1.6vw, 1.6rem) clamp(0.3rem, 0.7vw, 0.8rem);
+    box-shadow: var(--shadow-sm);
+}
+.g-step img { height: clamp(2.8rem, 13vh, 6.6rem); width: auto; margin-inline: auto; }
+.g-step p { margin-top: 0.8em; font-size: clamp(0.95rem, 1.5vw, 1.4rem); font-weight: 600; line-height: 1.2; }
+.g-step:not(:last-child)::after {
+    content: '\203A';
+    position: absolute;
+    top: 38%;
+    right: calc(-0.5 * clamp(0.5rem, 1.2vw, 1.2rem) - 0.24em);
+    font-size: clamp(1.3rem, 2.2vw, 2rem);
+    font-weight: 700;
+    color: var(--orange);
+    z-index: 1;
+}
+
+/* ── 10. The platform across a network (animated) ── */
+.g-flow > .slide-content { max-width: none; padding-inline: clamp(1rem, 3vw, 3rem); align-items: center; }
+.g-flow h2 { text-align: center; }
+.g-flow svg { width: 100%; max-height: 66vh; }
+.f-caption   { font: 500 28px 'Poppins', sans-serif; fill: var(--on-night-muted); }
+.f-label     { font: 500 31px 'Poppins', sans-serif; fill: var(--on-night); }
+.f-out-title { font-weight: 600; font-size: 34px; }
+.f-link      { fill: none; stroke: rgba(252, 193, 101, 0.5); stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.f-link-out  { stroke: rgba(252, 193, 101, 0.85); stroke-width: 4; }
+.f-link-sys  { stroke: rgba(191, 202, 196, 0.6); stroke-dasharray: 0.03 0.035; stroke-dashoffset: 0; opacity: 0; }
+.f-chip rect { fill: rgba(255, 255, 255, 0.08); stroke: rgba(255, 255, 255, 0.3); stroke-width: 1.5; }
+.f-card      { fill: rgba(255, 255, 255, 0.07); stroke: rgba(252, 193, 101, 0.6); stroke-width: 2; }
+.f-bar       { fill: var(--sage); transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); }
+.f-bar-hi    { fill: var(--flame); }
+.f-hub-disc  { fill: var(--teal-deep); stroke: var(--flame); stroke-width: 3; }
+.f-pulse     { fill: var(--flame-core); }
+.f-caption, .f-site, .f-site-label, .f-chip, .f-hub, .f-out, .f-pulses { opacity: 0; }
+
+.g-flow.is-active .f-caption    { animation: f-in 0.6s ease-out 0.3s forwards; }
+.g-flow.is-active .f-site,
+.g-flow.is-active .f-site-label { animation: f-in 0.6s ease-out calc(0.5s + var(--i) * 0.15s) forwards; }
+.g-flow.is-active .f-chip       { animation: f-in 0.6s ease-out calc(1.4s + var(--i) * 0.12s) forwards; }
+.g-flow.is-active .f-hub        { animation: f-in 0.8s ease-out 2s forwards; }
+.g-flow.is-active .f-link       { animation: f-draw 1s ease-in-out calc(2.4s + var(--i) * 0.1s) forwards; }
+.g-flow.is-active .f-link-sys   { animation: f-in 0.8s ease-out 2.8s forwards; }
+.g-flow.is-active .f-pulses     { animation: f-in 0.8s ease-out 3.4s forwards; }
+.g-flow.is-active .f-link-out   { animation: f-draw 0.9s ease-in-out calc(3.6s + var(--i) * 0.2s) forwards; }
+.g-flow.is-active .f-out        { animation: f-in 0.7s ease-out calc(4.2s + var(--i) * 0.25s) forwards; }
+.g-flow.is-active .f-bar        { animation: f-grow 0.7s cubic-bezier(0.16, 1, 0.3, 1) calc(4.7s + var(--k) * 0.1s) forwards; }
+@keyframes f-in   { to { opacity: 1; } }
+@keyframes f-draw { to { stroke-dashoffset: 0; } }
+@keyframes f-grow { to { transform: none; } }
+
+/* ── 11. Full-photo slide: a soft shade in the corner keeps the logo readable ── */
+.g-photo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(ellipse at 0% 100%, rgba(10, 18, 22, 0.7) 0%, rgba(10, 18, 22, 0) 32%);
+}
+
+/* ── 12. Infographic ── */
+.g-info figure { margin: 0; }
+.g-info img { width: auto; max-width: 100%; max-height: 56vh; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+
+/* ── 13. Logo wall ── */
+.g-wall {
+    list-style: none;
+    padding: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: clamp(0.5rem, 1.1vw, 1.1rem);
+    margin-top: clamp(0.4rem, 2vh, 1.4rem);
+}
+.g-wall li {
+    --pad: clamp(0.6rem, 1.2vw, 1.2rem);
+    position: relative;
+    background: #fff;
+    border-radius: var(--radius-md);
+    height: clamp(4rem, 16vh, 9rem);
+    box-shadow: var(--shadow-sm);
+}
+/* Each logo is fitted inside its tile whatever its shape */
+.g-wall img {
+    position: absolute;
+    inset: var(--pad);
+    width: calc(100% - 2 * var(--pad));
+    height: calc(100% - 2 * var(--pad));
+    object-fit: contain;
+}
+
+/* ── 14. Hartman quote over the illustration ── */
+.g-quote .g-bg { transform-origin: 0 50%; transform: scale(1.15); }
+.g-quote::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to right, rgba(9, 20, 26, 0.95) 0%, rgba(9, 20, 26, 0.82) 33%, rgba(9, 20, 26, 0) 60%);
+}
+.g-quote > .slide-content { z-index: 2; max-width: none; }
+.g-quote blockquote { margin: 0; max-width: 18ch; font-size: clamp(1.5rem, 3.2vw, 3rem); font-weight: 500; line-height: 1.25; color: #fff; }
+.g-quote blockquote p { font-size: inherit; line-height: inherit; }
+.g-quote blockquote p + p { margin-top: 0.9em; }
+.g-quote cite { display: block; margin-top: 1.3em; font-style: normal; font-size: 0.62em; font-weight: 500; color: var(--flame); }
+
+@media (prefers-reduced-motion: reduce) {
+    .g-big-in, .g-pin { opacity: 1 !important; transform: none !important; animation: none !important; }
+    .m-flame-wrap { opacity: 1 !important; animation: none !important; }
+    .m-flame { animation: none !important; }
+    .g-gather .g-light-in, .g-scattered .g-light .g-light-in { animation: none !important; }
+    .f-caption, .f-site, .f-site-label, .f-chip, .f-hub, .f-out, .f-pulses, .f-link-sys { opacity: 1 !important; animation: none !important; }
+    .f-link { stroke-dashoffset: 0 !important; animation: none !important; }
+    .f-bar  { transform: none !important; animation: none !important; }
+}
+@media (max-width: 900px) {
+    .g-meet > .slide-content { grid-template-columns: 1fr; }
+    .g-tagline { white-space: normal; }
+    .g-steps, .g-wall { grid-template-columns: repeat(4, 1fr); }
+    .g-hurdles, .g-benefits { grid-template-columns: 1fr; }
+}

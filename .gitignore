@@ -1,0 +1,6 @@
+# Working material that is not part of the published deck
+archive/
+shots/
+source/
+fellows.txt
+__pycache__/
